@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:_1var.ViewModels"
         mc:Ignorable="d"
-        Title="MainWindow" Height="300" Width="500">
+        Title="MainWindow" Height="340" Width="500">
 
     <Window.DataContext>
         <vm:CurrencyViewModel/>
@@ -23,5 +23,10 @@
                    Text="{Binding TotalText}" />
         <TextBlock Text="{Binding Error}" Foreground="Red"
                    HorizontalAlignment="Center" Margin="5" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Command="{Binding CalculateCommand}" Content="Рассчитать" Width="110" Margin="3"/>
+            <Button Command="{Binding ResetCommand}" Content="Сбросить" Width="110" Margin="3"/>
+            <Button Command="{Binding CopyCommand}" Content="Копировать" Width="110" Margin="3"/>
+        </StackPanel>
     </StackPanel>
 </Window>

@@ -1,43 +1,37 @@
+using System.Windows;
+using _1var.Commands;
 using _1var.Models;
 
 namespace _1var.ViewModels;
 
 public sealed class CurrencyViewModel : ViewModelBase
 {
-    private string _amount = "100";
-    private string _rate = "90";
-    private string _fee = "2";
+    private const string DefaultAmount = "100";
+    private const string DefaultRate = "90";
+    private const string DefaultFee = "2";
+
+    private string _amount = DefaultAmount;
+    private string _rate = DefaultRate;
+    private string _fee = DefaultFee;
     private string _error = "";
     private (decimal Fee, decimal Total)? _result;
 
     public string Amount
     {
         get => _amount;
-        set
-        {
-            if (SetProperty(ref _amount, value))
-                Recalculate();
-        }
+        set => SetProperty(ref _amount, value);
     }
 
     public string Rate
     {
         get => _rate;
-        set
-        {
-            if (SetProperty(ref _rate, value))
-                Recalculate();
-        }
+        set => SetProperty(ref _rate, value);
     }
 
     public string Fee
     {
         get => _fee;
-        set
-        {
-            if (SetProperty(ref _fee, value))
-                Recalculate();
-        }
+        set => SetProperty(ref _fee, value);
     }
 
     public string FeeAmountText => _result is { } result
@@ -50,7 +44,33 @@ public sealed class CurrencyViewModel : ViewModelBase
 
     public string Error => _error;
 
-    private void Recalculate()
+    public RelayCommand CalculateCommand { get; }
+    public RelayCommand ResetCommand { get; }
+    public RelayCommand CopyCommand { get; }
+
+    public CurrencyViewModel()
+    {
+        CalculateCommand = new RelayCommand(Calculate);
+        ResetCommand = new RelayCommand(Reset);
+        CopyCommand = new RelayCommand(Copy, () => _result is { Total: > 0 });
+    }
+
+    private void Reset()
+    {
+        Amount = DefaultAmount;
+        Rate = DefaultRate;
+        Fee = DefaultFee;
+        SetProperty(ref _error, "", nameof(Error));
+        SetResult(null);
+    }
+
+    private void Copy()
+    {
+        if (_result is { Total: > 0 } result)
+            Clipboard.SetText(result.Total.ToString());
+    }
+
+    private void Calculate()
     {
         var result = CurrencyCalculator.Calculate(Amount, Rate, Fee);
         SetProperty(ref _error, result.Error, nameof(Error));
@@ -58,8 +78,14 @@ public sealed class CurrencyViewModel : ViewModelBase
         if (result.Error.Length != 0)
             return;
 
-        _result = (result.Fee, result.Total);
+        SetResult((result.Fee, result.Total));
+    }
+
+    private void SetResult((decimal Fee, decimal Total)? result)
+    {
+        _result = result;
         OnPropertyChanged(nameof(FeeAmountText));
         OnPropertyChanged(nameof(TotalText));
+        CopyCommand.RaiseCanExecuteChanged();
     }
 }
